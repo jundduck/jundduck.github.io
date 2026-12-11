@@ -1,6 +1,6 @@
 /* Independent, non-layout-affecting layer for Salmon Sushi. */
 .sushi-guide,.sushi-trail,.sushi-toggle{position:fixed;box-sizing:border-box}
-.sushi-guide{left:0;top:0;width:108px;height:104px;z-index:1031;display:block;padding:0;border:0;background:transparent;cursor:pointer;touch-action:manipulation;line-height:0}
+.sushi-guide{left:0;top:0;width:108px;height:104px;z-index:1031;display:block;padding:0;border:0;background:transparent;cursor:pointer;touch-action:manipulation;line-height:0;pointer-events:none}
 .sushi-guide canvas{width:100%;height:100%;display:block;pointer-events:none}
 .sushi-guide:focus-visible,.sushi-toggle:focus-visible{outline:2px solid #f07865;outline-offset:3px;border-radius:16px}
 .sushi-trail{inset:0;overflow:hidden;z-index:1028;pointer-events:none}
