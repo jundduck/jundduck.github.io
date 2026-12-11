@@ -162,7 +162,7 @@ function start() {
 
   let enabled=true;
   try { enabled=localStorage.getItem('sushi-guide-enabled')!=='false'; } catch(_){}
-  let pos=null, cursor=null, target=null, waveAt=-10000, phase=0, yaw=0, distance=0;
+  let rightDrag=null, pos=null, cursor=null, target=null, waveAt=-10000, phase=0, yaw=0, distance=0;
   let lastInput=performance.now(), last=performance.now(), lastPrint=0, clickAt=-10000;
   const halfX=55,halfY=53;
   const dist=(a,b)=>Math.hypot(a.x-b.x,a.y-b.y);
@@ -190,7 +190,7 @@ function start() {
     return {x:p.x+dx*step,y:p.y+dy*step,dx,dy,step};
   }
   function setEnabled(v){
-    enabled=v;target=null;cursor=null;clearTrail();pos=null;
+    enabled=v;rightDrag=null;target=null;cursor=null;clearTrail();pos=null;
     try{localStorage.setItem('sushi-guide-enabled',String(v));}catch(_){}
     toggle.textContent=v?'Hide sushi':'Show sushi 🍣';
     toggle.setAttribute('aria-pressed',String(v));
@@ -202,23 +202,44 @@ function start() {
   setEnabled(enabled);
   function canNavigate(){return enabled&&!compact()&&!reduce.matches;}
   const nativeControl='a,button,input,textarea,select,label,summary,[contenteditable],[role="button"]';
+  // Right-button state is tracked across pointer events, including chorded buttons.
+  function updateRightDrag(e){
+    if(rightDrag!==e.pointerId)return;
+    if(!canNavigate()||!(e.buttons&2)){rightDrag=null;return;}
+    aim({x:e.clientX,y:e.clientY});
+  }
   document.addEventListener('pointerdown',e=>{
     if(!canNavigate()||e.pointerType==='touch'||(e.button!==0&&e.button!==2))return;
     if(e.ctrlKey||e.metaKey||e.shiftKey||e.altKey||toggle.contains(e.target))return;
     const el=e.target instanceof Element?e.target:null;
     if(!el||el.closest(nativeControl))return;
     const p={x:e.clientX,y:e.clientY};
+    if(e.button===2)rightDrag=e.pointerId;
     if(e.button===0&&pos&&dist(pos,p)<27)waveAt=performance.now();
     aim(p);
   },{passive:true});
+  document.addEventListener('pointermove',updateRightDrag,{passive:true});
+  document.addEventListener('pointerup',e=>{
+    if(rightDrag===e.pointerId&&!(e.buttons&2)){
+      // Keep the last commanded destination after release.
+      rightDrag=null;
+    }
+  },{passive:true});
+  document.addEventListener('pointercancel',e=>{
+    if(rightDrag===e.pointerId)rightDrag=null;
+  },{passive:true});
+  addEventListener('blur',()=>{rightDrag=null;});
+  document.addEventListener('visibilitychange',()=>{if(document.hidden)rightDrag=null;});
   document.addEventListener('contextmenu',e=>{
     if(!canNavigate()||e.shiftKey||e.ctrlKey||e.metaKey||e.altKey)return;
     const el=e.target instanceof Element?e.target:null;
+    if(rightDrag!==null){
+      // Suppress the browser menu without overwriting the latest drag target.
+      e.preventDefault();return;
+    }
     if(!el||el.closest(nativeControl))return;
-    // Ordinary page right-clicks become move commands; links and form controls
-    // retain their native browser context menu. Shift+right-click also bypasses.
     e.preventDefault();
-    aim({x:e.clientX,y:e.clientY});
+    // Pointerdown already handled the move; contextmenu may fire on release.
   });
   addEventListener('scroll',()=>{clearTrail();},{passive:true});
   addEventListener('resize',()=>{
