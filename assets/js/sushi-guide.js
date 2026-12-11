@@ -163,16 +163,16 @@ function start() {
   const sectionSelector='.news,.education,.experience,.publications,.competition,.project,.honors,.scholarships,.services,.profile,.post-header';
   let enabled=true;
   try { enabled=localStorage.getItem('sushi-guide-enabled')!=='false'; } catch(_){}
-  let pos=null, route=[], grid=null, cursor=null, activeSection=null;
+  let pos=null, route=[], grid=null, cursor=null, activeSection=null, clickTarget=null;
   let lastInput=performance.now(), lastWander=0, waveAt=-10000, phase=0, yaw=0, distance=0;
-  let last=performance.now(), lastPrint=0, hoverTimer=0, layoutTimer=0, dirty=true;
+  let last=performance.now(), lastPrint=0, layoutTimer=0, dirty=true;
   const cell=18, halfX=55, halfY=53;
   const dist=(a,b)=>Math.hypot(a.x-b.x,a.y-b.y);
   const clamp=(v,l,h)=>Math.max(l,Math.min(h,v));
   const visible=(r)=>r.width>0&&r.height>0&&r.bottom>0&&r.top<innerHeight;
   function clearTrail(){trail.replaceChildren();}
   function setEnabled(v){
-    enabled=v; route=[]; clearTrail(); pos=null; dirty=true;
+    enabled=v; route=[]; clickTarget=null; clearTrail(); pos=null; dirty=true;
     try{localStorage.setItem('sushi-guide-enabled',String(v));}catch(_){}
     toggle.textContent=v?'Hide sushi':'Show sushi 🍣';
     toggle.setAttribute('aria-pressed',String(v));
@@ -222,27 +222,33 @@ function start() {
   }
   // A* with eight-connected neighbors and no diagonal corner cutting.
   function findPath(from,to){
+    if(grid.valid(to)&&segmentFree(from,to))return [to];
     const s=nearest(from),g=nearest(to);
     if(s<0||g<0)return [];
     const {cols,rows,blocked,point}=grid;
     if(!segmentFree(from,point(s)))return [];
-    if(s===g)return [point(g)];
     const prev=new Int32Array(blocked.length).fill(-1),cost=new Float64Array(blocked.length).fill(Infinity);
     const closed=new Uint8Array(blocked.length),open=[{i:s,f:0}];cost[s]=0;
+    let closest=s,closestDistance=dist(point(s),to);
+    function reconstruct(last){
+      const path=[];for(let k=last;k!==-1;k=prev[k])path.push(point(k));path.reverse();
+      const result=[];let a=from,j=0;
+      while(j<path.length){
+        let k=path.length-1;while(k>j&&!segmentFree(a,path[k]))k--;
+        if(!segmentFree(a,path[k]))return [];
+        if(dist(a,path[k])>.5){result.push(path[k]);a=path[k];}
+        j=k+1;
+      }
+      if(grid.valid(to)&&segmentFree(a,to)&&dist(a,to)>.5)result.push(to);
+      return result;
+    }
     while(open.length){
       let best=0;for(let j=1;j<open.length;j++)if(open[j].f<open[best].f)best=j;
       const i=open.splice(best,1)[0].i;
       if(closed[i])continue;closed[i]=1;
-      if(i===g){
-        const path=[];for(let k=g;k!==-1;k=prev[k])path.push(point(k));path.reverse();
-        const result=[];let a=from,j=0;
-        while(j<path.length){
-          let k=path.length-1;while(k>j&&!segmentFree(a,path[k]))k--;
-          if(!segmentFree(a,path[k]))return [];
-          result.push(path[k]);a=path[k];j=k+1;
-        }
-        return result;
-      }
+      const d=dist(point(i),to);
+      if(d<closestDistance){closest=i;closestDistance=d;}
+      if(i===g)return reconstruct(i);
       const x=i%cols,y=Math.floor(i/cols);
       for(let dy=-1;dy<=1;dy++)for(let dx=-1;dx<=1;dx++){
         if(!dx&&!dy)continue;
@@ -250,19 +256,25 @@ function start() {
         if(X<0||Y<0||X>=cols||Y>=rows)continue;
         const n=Y*cols+X;
         if(blocked[n]||closed[n]||(dx&&dy&&(blocked[y*cols+X]||blocked[Y*cols+x])))continue;
+        if(!segmentFree(point(i),point(n)))continue;
         const c=cost[i]+Math.hypot(dx,dy);
         if(c>=cost[n])continue;
         cost[n]=c;prev[n]=i;open.push({i:n,f:c+dist(point(n),point(g))/cell});
       }
     }
-    return [];
+    // A clicked location may be separated by an entire content block.
+    // Approach the closest reachable cell instead of crossing that block.
+    return reconstruct(closest);
   }
   function goal(p){
     if(!enabled||reduce.matches||compact())return;
     if(dirty||!grid)buildGrid();
-    const n=nearest(p);if(n<0)return;
-    if(!pos||!grid.valid(pos)){pos=grid.point(n);route=[];return;}
-    route=findPath(pos,grid.point(n));
+    if(!pos||!grid.valid(pos)){
+      const n=nearest({x:innerWidth-68,y:innerHeight*.55});
+      if(n<0)return;
+      pos=grid.point(n);
+    }
+    route=findPath(pos,p);
   }
   function sectionTarget(el){
     const r=el.getBoundingClientRect();
@@ -270,31 +282,36 @@ function start() {
     const right={x:r.right+halfX+14,y},left={x:r.left-halfX-14,y};
     return right.x<innerWidth-halfX?right:left;
   }
+  // Mouse movement only changes where the mascot looks. A click sets its destination.
   document.addEventListener('pointermove',e=>{
     if(!enabled||compact()||reduce.matches||guide.contains(e.target)||toggle.contains(e.target))return;
     cursor={x:e.clientX,y:e.clientY};lastInput=performance.now();
-    const el=e.target instanceof Element?e.target.closest(sectionSelector):null;
-    if(el!==activeSection){
-      activeSection=el;
-    }
-    clearTimeout(hoverTimer);
-    hoverTimer=setTimeout(()=>{
-      if(!enabled||!cursor)return;
-      goal(activeSection?sectionTarget(activeSection):{x:cursor.x,y:cursor.y+30});
-    },240);
+  },{passive:true});
+  document.addEventListener('click',e=>{
+    if(!enabled||compact()||reduce.matches||e.defaultPrevented||e.button!==0||e.detail===0)return;
+    if(e.ctrlKey||e.metaKey||e.shiftKey||e.altKey)return;
+    const el=e.target instanceof Element?e.target:null;
+    if(!el||el.closest('a,button,input,textarea,select,label,summary,[contenteditable], [role="button"]'))return;
+    if(window.getSelection()?.toString())return;
+    clearTimeout(layoutTimer);
+    cursor={x:e.clientX,y:e.clientY};
+    lastInput=performance.now();
+    clickTarget={x:cursor.x,y:cursor.y};
+    goal(clickTarget);
   },{passive:true});
   function onLayout(){
     dirty=true;route=[];clearTrail();
     clearTimeout(layoutTimer);
     layoutTimer=setTimeout(()=>{
       if(!enabled||compact())return;
+      if(clickTarget){goal(clickTarget);return;}
       const candidates=[...document.querySelectorAll(sectionSelector)].filter(el=>visible(el.getBoundingClientRect()));
       const el=candidates.sort((a,b)=>Math.abs(a.getBoundingClientRect().top-innerHeight*.42)-Math.abs(b.getBoundingClientRect().top-innerHeight*.42))[0];
       goal(el?sectionTarget(el):{x:innerWidth-70,y:innerHeight*.55});
       if(el&&el!==activeSection)activeSection=el;
     },180);
   }
-  addEventListener('scroll',onLayout,{passive:true});
+  addEventListener('scroll',()=>{clickTarget=null;onLayout();},{passive:true});
   addEventListener('resize',onLayout,{passive:true});
   addEventListener('load',onLayout,{once:true});
   if(document.fonts)document.fonts.ready.then(onLayout);
@@ -335,8 +352,8 @@ function start() {
     let moving=false;
     if(!small&&!quiet&&route.length){
       const p=route[0],d=dist(pos,p);
-      if(!segmentFree(pos,p)){route=[];}
-      else if(d<2){route.shift();}
+      if(!segmentFree(pos,p)){route=[];if(clickTarget)goal(clickTarget);}
+      else if(d<2){pos={x:p.x,y:p.y};route.shift();}
       else{
         const step=Math.min(d,160*dt),dx=(p.x-pos.x)/d,dy=(p.y-pos.y)/d;
         pos={x:pos.x+dx*step,y:pos.y+dy*step};
@@ -346,7 +363,7 @@ function start() {
       }
     }
     const asleep=now-lastInput>45000;
-    if(!quiet&&!small&&!moving&&!route.length&&!asleep&&now-lastInput>3500&&now-lastWander>6500){
+    if(!clickTarget&&!quiet&&!small&&!moving&&!route.length&&!asleep&&now-lastInput>3500&&now-lastWander>6500){
       lastWander=now;
       goal({x:pos.x+(Math.random()-.5)*200,y:pos.y+(Math.random()-.5)*260});
     }
