@@ -1,0 +1,15 @@
+/* Independent, non-layout-affecting layer for Salmon Sushi. */
+.sushi-guide,.sushi-bubble,.sushi-trail,.sushi-toggle{position:fixed;box-sizing:border-box}
+.sushi-guide{left:0;top:0;width:108px;height:104px;z-index:1031;display:block;padding:0;border:0;background:transparent;cursor:pointer;touch-action:manipulation;line-height:0}
+.sushi-guide canvas{width:100%;height:100%;display:block;pointer-events:none}
+.sushi-guide:focus-visible,.sushi-toggle:focus-visible{outline:2px solid #f07865;outline-offset:3px;border-radius:16px}
+.sushi-bubble{left:0;top:0;max-width:min(210px,75vw);z-index:1032;padding:7px 10px;border:1px solid rgba(222,125,108,.35);border-radius:11px;background:var(--global-bg-color,#fff);color:var(--global-text-color,#29242a);font:500 12px/1.4 system-ui,sans-serif;box-shadow:0 4px 14px rgba(0,0,0,.08);pointer-events:none;text-align:center}
+.sushi-trail{inset:0;overflow:hidden;z-index:1028;pointer-events:none}
+.sushi-print{position:absolute;width:9px;height:15px;border-radius:55% 55% 45% 45%;background:#e98a76;animation:sushi-fade 4s ease-out forwards}
+.sushi-print:after{content:"";position:absolute;left:2px;top:4px;width:5px;height:1.5px;border-radius:2px;background:#fff2e0;box-shadow:0 3px #fff2e0}
+@keyframes sushi-fade{0%{opacity:.33}100%{opacity:0}}
+.sushi-toggle{right:12px;bottom:12px;z-index:1033;border:1px solid rgba(220,125,108,.35);border-radius:999px;background:var(--global-bg-color,#fff);color:var(--global-text-color,#29242a);font:500 11px/1.2 system-ui,sans-serif;padding:7px 10px;cursor:pointer;box-shadow:0 2px 9px rgba(0,0,0,.07)}
+.sushi-guide[hidden],.sushi-bubble[hidden]{display:none!important}
+@media(max-width:899px),(hover:none){.sushi-guide{width:82px;height:79px}}
+@media(prefers-reduced-motion:reduce){.sushi-trail{display:none}}
+@media print{.sushi-guide,.sushi-bubble,.sushi-trail,.sushi-toggle{display:none!important}}
