@@ -11,9 +11,6 @@ function start() {
   guide.type = 'button';
   guide.className = 'sushi-guide';
   guide.setAttribute('aria-label', 'Say hello to Salmon Sushi');
-  const bubble = document.createElement('div');
-  bubble.className = 'sushi-bubble';
-  bubble.setAttribute('aria-hidden', 'true');
   const toggle = document.createElement('button');
   toggle.type = 'button';
   toggle.className = 'sushi-toggle';
@@ -30,7 +27,7 @@ function start() {
   renderer.setSize(108, 104, false);
   renderer.setClearColor(0x000000, 0);
   renderer.outputColorSpace = THREE.SRGBColorSpace;
-  document.body.append(trail, guide, bubble, toggle);
+  document.body.append(trail, guide, toggle);
 
   const scene = new THREE.Scene();
   const camera = new THREE.OrthographicCamera(-2.2, 2.2, 2.12, -2.12, .1, 40);
@@ -163,44 +160,28 @@ function start() {
   const shadow=new THREE.Mesh(new THREE.PlaneGeometry(2.9,1.65),new THREE.MeshBasicMaterial({map:new THREE.CanvasTexture(shadowCanvas),transparent:true,depthWrite:false}));
   shadow.rotation.x=-Math.PI/2; shadow.position.y=-.14; scene.add(shadow);
 
-  const sections={
-    news:'Fresh news from Junseok!',
-    education:'Here is Junseok’s academic journey.',
-    experience:'Explore research and work experience.',
-    publications:'Research papers! Let’s explore.',
-    competition:'Robots, challenges and competitions!',
-    project:'From ideas to real-world projects.',
-    honors:'A little celebration for these achievements!',
-    scholarships:'Scholarships and academic support.',
-    services:'Academic and community service.',
-    profile:'Meet Junseok! Welcome to his website.'
-  };
   const sectionSelector='.news,.education,.experience,.publications,.competition,.project,.honors,.scholarships,.services,.profile,.post-header';
   let enabled=true;
   try { enabled=localStorage.getItem('sushi-guide-enabled')!=='false'; } catch(_){}
-  let pos=null, route=[], grid=null, cursor=null, activeSection=null, bubbleUntil=0;
+  let pos=null, route=[], grid=null, cursor=null, activeSection=null;
   let lastInput=performance.now(), lastWander=0, waveAt=-10000, phase=0, yaw=0, distance=0;
   let last=performance.now(), lastPrint=0, hoverTimer=0, layoutTimer=0, dirty=true;
   const cell=18, halfX=55, halfY=53;
   const dist=(a,b)=>Math.hypot(a.x-b.x,a.y-b.y);
   const clamp=(v,l,h)=>Math.max(l,Math.min(h,v));
   const visible=(r)=>r.width>0&&r.height>0&&r.bottom>0&&r.top<innerHeight;
-  function say(message,ms=3400){
-    bubble.textContent=message; bubbleUntil=performance.now()+ms;
-  }
   function clearTrail(){trail.replaceChildren();}
   function setEnabled(v){
     enabled=v; route=[]; clearTrail(); pos=null; dirty=true;
     try{localStorage.setItem('sushi-guide-enabled',String(v));}catch(_){}
     toggle.textContent=v?'Hide sushi':'Show sushi 🍣';
     toggle.setAttribute('aria-pressed',String(v));
-    guide.hidden=!v; bubble.hidden=true;
-    if(v){lastInput=performance.now();say('Hi! I’m Salmon Sushi 🍣');}
+    guide.hidden=!v;
+    if(v)lastInput=performance.now();
   }
   toggle.addEventListener('click',()=>setEnabled(!enabled));
   guide.addEventListener('click',()=>{
     lastInput=performance.now();waveAt=lastInput;
-    say('Nice to meet you! 🍣',2800);
   });
   setEnabled(enabled);
 
@@ -289,18 +270,12 @@ function start() {
     const right={x:r.right+halfX+14,y},left={x:r.left-halfX-14,y};
     return right.x<innerWidth-halfX?right:left;
   }
-  function sectionMessage(el){
-    if(el.matches('.post-header'))return sections.profile;
-    const name=Object.keys(sections).find(k=>el.classList.contains(k));
-    return sections[name]||'Explore Junseok’s research!';
-  }
   document.addEventListener('pointermove',e=>{
     if(!enabled||compact()||reduce.matches||guide.contains(e.target)||toggle.contains(e.target))return;
     cursor={x:e.clientX,y:e.clientY};lastInput=performance.now();
     const el=e.target instanceof Element?e.target.closest(sectionSelector):null;
     if(el!==activeSection){
       activeSection=el;
-      if(el)say(sectionMessage(el));
     }
     clearTimeout(hoverTimer);
     hoverTimer=setTimeout(()=>{
@@ -316,7 +291,7 @@ function start() {
       const candidates=[...document.querySelectorAll(sectionSelector)].filter(el=>visible(el.getBoundingClientRect()));
       const el=candidates.sort((a,b)=>Math.abs(a.getBoundingClientRect().top-innerHeight*.42)-Math.abs(b.getBoundingClientRect().top-innerHeight*.42))[0];
       goal(el?sectionTarget(el):{x:innerWidth-70,y:innerHeight*.55});
-      if(el&&el!==activeSection){activeSection=el;say(sectionMessage(el));}
+      if(el&&el!==activeSection)activeSection=el;
     },180);
   }
   addEventListener('scroll',onLayout,{passive:true});
@@ -353,7 +328,7 @@ function start() {
       route=[];pos={x:document.documentElement.clientWidth-48,y:innerHeight-100};
     }else if(!pos||!grid.valid(pos)){
       const n=nearest({x:innerWidth-68,y:innerHeight*.55});
-      if(n<0){guide.hidden=true;bubble.hidden=true;return;}
+      if(n<0){guide.hidden=true;return;}
       pos=grid.point(n);route=[];clearTrail();
     }
     guide.hidden=false;
@@ -392,13 +367,6 @@ function start() {
     eyes.forEach(e=>e.scale.y=.087*blink);
     shadow.scale.setScalar(1-hop*.8);
     guide.style.transform='translate('+Math.round(pos.x)+'px,'+Math.round(pos.y)+'px) translate(-50%,-50%)';
-    bubble.hidden=now>bubbleUntil||asleep;
-    if(!bubble.hidden){
-      const bw=bubble.offsetWidth,bh=bubble.offsetHeight;
-      const x=clamp(pos.x-bw/2,8,document.documentElement.clientWidth-bw-8);
-      const y=Math.max(8,pos.y-(small?40:52)-bh-5);
-      bubble.style.transform='translate('+x+'px,'+y+'px)';
-    }
     renderer.render(scene,camera);
   }
   requestAnimationFrame(frame);
