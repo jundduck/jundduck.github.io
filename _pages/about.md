@@ -30,6 +30,6 @@ My research interests lie in developing robotics and autonomous driving technolo
 Having experienced paraplegia, I understand how physical limitations and mobility challenges can affect personal independence and daily life. This experience has shaped my interest in robots that assist with everyday activities and autonomous driving technologies that support safe and accessible transportation. By considering the needs of diverse users, including people with mobility impairments, I hope to develop technologies that help people live more independently.
 
 
-Research Areas: [Robotics](), [Vision-Language-Action Model](), [World Model]()
+Research Areas: [World Model](), [World Action Model]()
 
 Email: [ryan082688@gmail.com](mailto:ryan082688@gmail.com)
