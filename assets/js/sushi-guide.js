@@ -185,7 +185,7 @@ function start() {
     if(d<.5)return {x:t.x,y:t.y,dx:0,dy:0,step:0};
     const dx=(t.x-p.x)/d,dy=(t.y-p.y)/d;
     // Distance-based speed, without slow acceleration or waiting for a previous goal.
-    const speed=boost?clamp(d*8,650,1500):clamp(d*7,440,1250);
+    const speed=boost?clamp(d*5,390,900):clamp(d*4.2,265,750);
     const step=Math.min(d,speed*dt);
     return {x:p.x+dx*step,y:p.y+dy*step,dx,dy,step};
   }
@@ -290,7 +290,7 @@ function start() {
     }
     const asleep=now-lastInput>45000;
     if(!moving){const target=small?-.40:cursor?clamp((cursor.x-pos.x)/240-.25,-.70,.55):-.42;yaw+=(target-yaw)*Math.min(1,dt*5);}
-    phase+=dt*(moving?17:2);
+    phase+=dt*(moving?11:2);
     const hop=quiet?0:moving?Math.abs(Math.sin(phase))*.24:Math.sin(phase)*.018;
     const swing=quiet||!moving?0:Math.sin(phase)*.60;
     root.rotation.y=yaw;
