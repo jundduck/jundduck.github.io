@@ -32,4 +32,4 @@ Having experienced paraplegia, I understand how physical limitations and mobilit
 
 Research Areas: [World Model](), [World Action Model]()
 
-Email: [ryan082688@gmail.com](mailto:ryan082688@gmail.com)
+Email: [ryan082688@gmail.com](mailto:ryan082688@gmail.com), [ryan0826@yonsei.ac.kr](mailto:ryan0826@yonsei.ac.kr)
