@@ -174,14 +174,11 @@ function start() {
             y:clamp(p.y,Math.min(halfY,h/2),Math.max(h-halfY,h/2))};
   }
   // Latest destination always replaces the previous one. No queued waypoints.
-  function aim(p,clicked=false){
+  function aim(p){
     cursor={x:p.x,y:p.y};
-    const w=document.documentElement.clientWidth,h=innerHeight;
-    // While following the pointer, stay just beside it so links remain readable.
-    const offset=h-p.y>78?60:-60;
-    target=bounded(clicked?p:{x:p.x,y:p.y+offset});
+    target=bounded(p);
     lastInput=performance.now();
-    if(clicked)clickAt=lastInput;
+    clickAt=lastInput;
   }
   function advance(p,t,dt,boost){
     const d=dist(p,t);
@@ -205,13 +202,6 @@ function start() {
   setEnabled(enabled);
   function canNavigate(){return enabled&&!compact()&&!reduce.matches;}
   const nativeControl='a,button,input,textarea,select,label,summary,[contenteditable],[role="button"]';
-  document.addEventListener('pointermove',e=>{
-    if(!canNavigate()||e.pointerType==='touch'||toggle.contains(e.target))return;
-    const p={x:e.clientX,y:e.clientY};
-    // A stationary pointer after a click must not undo that command.
-    if(cursor&&dist(cursor,p)<1)return;
-    aim(p);
-  },{passive:true});
   document.addEventListener('pointerdown',e=>{
     if(!canNavigate()||e.pointerType==='touch'||(e.button!==0&&e.button!==2))return;
     if(e.ctrlKey||e.metaKey||e.shiftKey||e.altKey||toggle.contains(e.target))return;
@@ -219,7 +209,7 @@ function start() {
     if(!el||el.closest(nativeControl))return;
     const p={x:e.clientX,y:e.clientY};
     if(e.button===0&&pos&&dist(pos,p)<27)waveAt=performance.now();
-    aim(p,true);
+    aim(p);
   },{passive:true});
   document.addEventListener('contextmenu',e=>{
     if(!canNavigate()||e.shiftKey||e.ctrlKey||e.metaKey||e.altKey)return;
@@ -228,7 +218,7 @@ function start() {
     // Ordinary page right-clicks become move commands; links and form controls
     // retain their native browser context menu. Shift+right-click also bypasses.
     e.preventDefault();
-    aim({x:e.clientX,y:e.clientY},true);
+    aim({x:e.clientX,y:e.clientY});
   });
   addEventListener('scroll',()=>{clearTrail();},{passive:true});
   addEventListener('resize',()=>{
@@ -269,6 +259,7 @@ function start() {
     if(!small&&!quiet&&target){
       const next=advance(pos,target,dt,now-clickAt<500);
       pos={x:next.x,y:next.y};
+      if(dist(pos,target)<.5){pos={x:target.x,y:target.y};target=null;}
       if(next.step>0){
         const heading=Math.atan2(next.dx,next.dy),delta=Math.atan2(Math.sin(heading-yaw),Math.cos(heading-yaw));
         yaw+=delta*Math.min(1,dt*24);
