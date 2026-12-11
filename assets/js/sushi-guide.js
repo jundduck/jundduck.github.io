@@ -34,8 +34,8 @@ function start() {
 
   const scene = new THREE.Scene();
   const camera = new THREE.OrthographicCamera(-2.2, 2.2, 2.12, -2.12, .1, 40);
-  camera.position.set(0, 3.2, 7);
-  camera.lookAt(0, .85, 0);
+  camera.position.set(0, 4.8, 7);
+  camera.lookAt(0, .78, 0);
   scene.add(new THREE.HemisphereLight(0xfff8ef, 0x9b94a7, 2.0));
   const key = new THREE.DirectionalLight(0xffe4d4, 2.4);
   key.position.set(-3, 5, 4); scene.add(key);
@@ -46,49 +46,113 @@ function start() {
   const body = new THREE.Group(); root.add(body);
   const material = (color, roughness=.72) => new THREE.MeshStandardMaterial({color, roughness});
   const rice = material(0xfff4df), grain = material(0xfff9ed);
-  const fish = material(0xf67b62,.42), stripe = material(0xffcab0,.56);
+  const fish = material(0xffffff,.34);
   const ink = material(0x34252d,.35), pink = material(0xff9d9b);
-  const sole = material(0xe76b56), shine = material(0xffffff,.3);
+  const sole = material(0xf5ead7), shine = material(0xffffff,.3);
   function ell(parent, mat, p, s) {
     const m = new THREE.Mesh(new THREE.SphereGeometry(1,24,16), mat);
     m.position.set(...p); m.scale.set(...s); parent.add(m); return m;
   }
-  // Rice cushion, visible grains and a salmon fillet with cream marbling.
-  ell(body,rice,[0,.69,0],[1.06,.55,.70]);
-  for(let i=0;i<38;i++){
-    const a=i*2.399963, y=-.65+1.3*((i*13%38)/37), r=Math.sqrt(1-y*y);
-    const g=ell(body,grain,[1.01*r*Math.cos(a),.69+.50*y,.68*r*Math.sin(a)],[.13,.071,.085]);
-    g.rotation.y=a;
+  // A compact oblong shari with individual short-grain rice kernels.
+  ell(body,rice,[0,.62,0],[1.10,.46,.65]);
+  let seed=137;
+  const rand=()=>{seed=(Math.imul(seed,1664525)+1013904223)>>>0;return seed/4294967296;};
+  const riceGeo=new THREE.SphereGeometry(1,12,8);
+  for(let i=0;i<124;i++){
+    const a=i*2.399963, h=-.89+1.78*((i+.5)/124), r=Math.sqrt(1-h*h);
+    const x=1.06*r*Math.cos(a), y=.62+.43*h, z=.63*r*Math.sin(a);
+    if(z>.40&&Math.abs(x)<.56&&y>.45&&y<.87)continue; // keep its tiny face legible
+    const kernel=new THREE.Mesh(riceGeo,grain);
+    kernel.position.set(x,y,z);
+    kernel.scale.set(.09+rand()*.06,.045+rand()*.02,.065+rand()*.025);
+    kernel.rotation.set(rand()*.65,a,rand()*1.5-.75);
+    body.add(kernel);
   }
-  ell(body,fish,[0,1.21,0],[1.22,.32,.79]);
-  for(let k=-2;k<=2;k++){
-    const points=[];
-    for(let j=0;j<=24;j++){
-      const z=-.64+j*1.28/24, x=k*.34+.15*Math.sin(z*2.9)+.08*z;
-      const q=1-(x/1.22)**2-(z/.79)**2;
-      if(q>0) points.push(new THREE.Vector3(x,1.21+.325*Math.sqrt(q)+.018,z));
+
+  // Hand-cut salmon nigiri: a long, flat slice that drapes over the shari.
+  // Texture follows the surface UVs, including the folds at the ends.
+  const texCanvas=document.createElement('canvas');
+  texCanvas.width=512;texCanvas.height=256;
+  const tc=texCanvas.getContext('2d');
+  const salmon=tc.createLinearGradient(0,0,0,256);
+  salmon.addColorStop(0,'#ee8868');salmon.addColorStop(.22,'#fa906e');
+  salmon.addColorStop(.58,'#ef7555');salmon.addColorStop(1,'#df694d');
+  tc.fillStyle=salmon;tc.fillRect(0,0,512,256);
+  for(let i=0;i<3800;i++){
+    tc.fillStyle=rand()>.5?'rgba(255,202,150,.10)':'rgba(153,50,30,.07)';
+    tc.fillRect(rand()*512,rand()*256,.5+rand()*4,.5+rand()*1.2);
+  }
+  for(let k=-2;k<8;k++){
+    const base=k*94+18;
+    function band(offset,width,color){
+      tc.beginPath();
+      for(let y=-12;y<=268;y+=3){
+        const x=base+offset+.30*y+10*Math.sin(y/43+k*.3)+3*Math.sin(y/15+k);
+        if(y===-12)tc.moveTo(x,y);else tc.lineTo(x,y);
+      }
+      tc.lineCap='round';tc.lineWidth=width;tc.strokeStyle=color;tc.stroke();
     }
-    if(points.length>1){
-      const curve=new THREE.CatmullRomCurve3(points);
-      body.add(new THREE.Mesh(new THREE.TubeGeometry(curve,24,.031,8,false),stripe));
+    band(-2,18,'rgba(255,161,120,.70)');
+    band(0,9,'rgba(255,221,190,.97)');
+    band(13,2,'rgba(255,193,151,.65)');
+  }
+  const salmonTex=new THREE.CanvasTexture(texCanvas);
+  salmonTex.colorSpace=THREE.SRGBColorSpace;
+  salmonTex.anisotropy=Math.min(8,renderer.capabilities.getMaxAnisotropy());
+  fish.map=salmonTex;fish.side=THREE.DoubleSide;
+
+  const N=40,M=18,verts=[],uv=[],idx=[];
+  function fillet(u,v,lower){
+    const end=Math.abs(u);
+    const taper=Math.sqrt(Math.max(.08,1-.91*Math.pow(end,10)));
+    const x=1.49*u+.026*Math.sin(v*3+u*6);
+    const z=.76*taper*v+.025*Math.sin(u*4);
+    const y=1.23+.095*(1-u*u)-.43*Math.pow(end,5)-.16*Math.pow(Math.abs(v),3)+.018*Math.sin(u*7+v*3);
+    return [x,y-(lower?.17:0),z];
+  }
+  function vertex(u,v,lower){
+    const id=verts.length/3;verts.push(...fillet(u,v,lower));uv.push((u+1)/2,(v+1)/2);return id;
+  }
+  const stride=M+1,layer=(N+1)*stride;
+  for(const lower of [false,true]){
+    const off=lower?layer:0;
+    for(let i=0;i<=N;i++)for(let j=0;j<=M;j++)vertex(-1+2*i/N,-1+2*j/M,lower);
+    for(let i=0;i<N;i++)for(let j=0;j<M;j++){
+      const a=off+i*stride+j,b=a+stride,c=a+1,d=b+1;
+      if(lower)idx.push(a,b,c,b,d,c);else idx.push(a,c,b,b,c,d);
     }
   }
+  const edge=[];
+  for(let i=0;i<=N;i++)edge.push(i*stride);
+  for(let j=1;j<=M;j++)edge.push(N*stride+j);
+  for(let i=N-1;i>=0;i--)edge.push(i*stride+M);
+  for(let j=M-1;j>0;j--)edge.push(j);
+  for(let i=0;i<edge.length;i++){
+    const a=edge[i],b=edge[(i+1)%edge.length];
+    idx.push(a,b,a+layer,b,b+layer,a+layer);
+  }
+  const salmonGeo=new THREE.BufferGeometry();
+  salmonGeo.setAttribute('position',new THREE.Float32BufferAttribute(verts,3));
+  salmonGeo.setAttribute('uv',new THREE.Float32BufferAttribute(uv,2));
+  salmonGeo.setIndex(idx);salmonGeo.computeVertexNormals();
+  body.add(new THREE.Mesh(salmonGeo,fish));
+
   const eyes=[];
   for(const s of [-1,1]){
-    const eye=ell(body,ink,[s*.35,.79,.655],[.085,.112,.047]);
+    const eye=ell(body,ink,[s*.32,.67,.606],[.072,.087,.040]);
     eyes.push(eye);
     ell(eye,shine,[-.18,.28,.85],[.29,.26,.20]);
-    ell(body,pink,[s*.53,.64,.59],[.105,.049,.027]);
+    ell(body,pink,[s*.50,.56,.585],[.083,.039,.025]);
   }
-  const mouthCurve=new THREE.QuadraticBezierCurve3(new THREE.Vector3(-.105,.65,.685),new THREE.Vector3(0,.53,.715),new THREE.Vector3(.105,.65,.685));
-  body.add(new THREE.Mesh(new THREE.TubeGeometry(mouthCurve,16,.024,8,false),ink));
+  const mouthCurve=new THREE.QuadraticBezierCurve3(new THREE.Vector3(-.075,.55,.65),new THREE.Vector3(0,.49,.66),new THREE.Vector3(.075,.55,.65));
+  body.add(new THREE.Mesh(new THREE.TubeGeometry(mouthCurve,16,.018,8,false),ink));
   const legs=[], arms=[];
   for(const s of [-1,1]){
-    const leg=new THREE.Group(); leg.position.set(s*.44,.32,.04); root.add(leg);
-    ell(leg,rice,[0,-.13,0],[.14,.23,.13]);
-    ell(leg,sole,[0,-.27,.12],[.23,.14,.30]); legs.push(leg);
-    const arm=new THREE.Group(); arm.position.set(s*.92,.78,.02); body.add(arm);
-    ell(arm,rice,[s*.12,-.11,0],[.15,.27,.15]); arm.rotation.z=s*.45; arms.push(arm);
+    const leg=new THREE.Group(); leg.position.set(s*.44,.23,.04); root.add(leg);
+    ell(leg,rice,[0,-.08,0],[.11,.14,.105]);
+    ell(leg,sole,[0,-.14,.10],[.16,.095,.20]); legs.push(leg);
+    const arm=new THREE.Group(); arm.position.set(s*.96,.56,.02); body.add(arm);
+    ell(arm,rice,[s*.09,-.07,0],[.11,.18,.11]); arm.rotation.z=s*.45; arms.push(arm);
   }
   // Soft contact shadow, generated locally without image assets.
   const shadowCanvas=document.createElement('canvas'); shadowCanvas.width=shadowCanvas.height=64;
@@ -261,16 +325,23 @@ function start() {
   if(document.fonts)document.fonts.ready.then(onLayout);
   const observer=new ResizeObserver(onLayout);
   observer.observe(document.querySelector('.container')||document.body);
-  function printPair(){
-    const a=yaw,dx=Math.sin(a),dy=Math.cos(a);
-    for(const s of [-1,1]){
-      const p=document.createElement('i');p.className='sushi-print';
-      p.style.left=(pos.x+s*dx*0+s*dy*9)+'px';
-      p.style.top=(pos.y+25-s*dx*9)+'px';
-      p.style.transform='translate(-50%,-50%) rotate('+(-a)+'rad)';
-      trail.append(p);p.addEventListener('animationend',()=>p.remove(),{once:true});
+  // Instead of footprints, leave little soy-sauce drops and wasabi dollops.
+  let garnishCount=0;
+  function leaveCondiment(dx,dy){
+    const n=++garnishCount, wasabi=n%4===0;
+    const x=pos.x-dx*26, y=pos.y-dy*26+14;
+    const el=document.createElement('i');
+    el.className='sushi-condiment '+(wasabi?'sushi-wasabi':'sushi-soy');
+    el.style.left=x+'px';el.style.top=y+'px';
+    el.style.transform='translate(-50%,-50%) rotate('+Math.atan2(dy,dx)+'rad)';
+    trail.append(el);
+    el.addEventListener('animationend',()=>el.remove(),{once:true});
+    if(!wasabi&&n%3===0){
+      const drop=document.createElement('i');drop.className='sushi-condiment sushi-soy sushi-soy-small';
+      drop.style.left=(x-dy*8-dx*5)+'px';drop.style.top=(y+dx*8-dy*5)+'px';
+      trail.append(drop);drop.addEventListener('animationend',()=>drop.remove(),{once:true});
     }
-    while(trail.childElementCount>44)trail.firstElementChild.remove();
+    while(trail.childElementCount>32)trail.firstElementChild.remove();
   }
   function frame(now){
     requestAnimationFrame(frame);
@@ -296,7 +367,7 @@ function start() {
         pos={x:pos.x+dx*step,y:pos.y+dy*step};
         const target=Math.atan2(dx,dy),delta=Math.atan2(Math.sin(target-yaw),Math.cos(target-yaw));
         yaw+=delta*Math.min(1,dt*12);distance+=step;moving=true;
-        if(distance-lastPrint>=26){lastPrint=distance;printPair();}
+        if(distance-lastPrint>=34){lastPrint=distance;leaveCondiment(dx,dy);}
       }
     }
     const asleep=now-lastInput>45000;
@@ -304,7 +375,7 @@ function start() {
       lastWander=now;
       goal({x:pos.x+(Math.random()-.5)*200,y:pos.y+(Math.random()-.5)*260});
     }
-    if(!moving){const target=small?-.25:cursor?clamp((cursor.x-pos.x)/240,-.65,.65):-.25;yaw+=(target-yaw)*Math.min(1,dt*5);}
+    if(!moving){const target=small?-.40:cursor?clamp((cursor.x-pos.x)/240-.25,-.70,.55):-.42;yaw+=(target-yaw)*Math.min(1,dt*5);}
     phase+=dt*(moving?11:2);
     const hop=quiet?0:moving?Math.abs(Math.sin(phase))*.20:Math.sin(phase)*.018;
     const swing=quiet||!moving?0:Math.sin(phase)*.60;
@@ -318,7 +389,7 @@ function start() {
     arms[1].rotation.z=waving?.9+Math.sin((now-waveAt)/80)*.55:.45;
     arms[0].rotation.z=-.45;
     const blink=asleep?.12:quiet?1:now%4300<125?.13:1;
-    eyes.forEach(e=>e.scale.y=.112*blink);
+    eyes.forEach(e=>e.scale.y=.087*blink);
     shadow.scale.setScalar(1-hop*.8);
     guide.style.transform='translate('+Math.round(pos.x)+'px,'+Math.round(pos.y)+'px) translate(-50%,-50%)';
     bubble.hidden=now>bubbleUntil||asleep;
