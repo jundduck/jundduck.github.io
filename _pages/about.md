@@ -23,7 +23,7 @@ services: false        # _services 폴더의 항목들을 표시함
 social: true           # 페이지 하단에 소셜 아이콘(LinkedIn, GitHub 등)을 표시함
 ---
 
-I am a Undergraduate student at [Yonsei University](https://www.yonsei.ac.kr/sc/index.do), South Korea.
+I am an M.S. student at [Yonsei University](https://www.yonsei.ac.kr/sc/index.do), South Korea.
 
 My research interests lie in developing robotics and autonomous driving technologies that assist people in everyday life and expand their freedom of movement. I am particularly interested in how robots and autonomous vehicles perceive, make decisions, and act safely in complex and changing real-world environments. Alongside improving technical performance, I aim to make these technologies useful in practice and contribute to people’s independence and quality of life.
 
