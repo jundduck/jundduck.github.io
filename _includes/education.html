@@ -2,17 +2,17 @@
   <h2>Education</h2>
   {% if site.education != blank -%} 
   <div class="table-responsive">
-    <table class="table table-sm table-borderless">
+    <table class="table table-sm table-borderless timeline-table">
       {%- assign education = site.education | where_exp: "item", "item.published != false" | reverse -%} 
       {% for item in education limit: site.education_limit %} 
         <tr>
-          <th scope="row" style="white-space:nowrap; padding-right:1.5rem;">{{ item.start_end }}</th>
+          <th scope="row">{{ item.start_end }}</th>
           <td>
             {% if item.inline -%}
               {% if item.school_logo %}
-              <div style="display:flex; align-items:flex-start; gap:0.5rem;">
-                <img src="{{ item.school_logo | escape }}" alt="" width="18" height="18" style="flex-shrink:0; width:18px; height:18px; margin-top:2px; object-fit:contain; border-radius:50%; background-color:#fff;">
-                <div>{{ item.content | remove: '<p>' | remove: '</p>' | emojify }}</div>
+              <div class="timeline-school">
+                <img src="{{ item.school_logo | escape }}" alt="" width="18" height="18" class="timeline-school-logo">
+                {{ item.content | remove: '<p>' | remove: '</p>' | emojify }}
               </div>
               {% else %}
                 {{ item.content | remove: '<p>' | remove: '</p>' | emojify }}

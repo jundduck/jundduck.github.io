@@ -755,6 +755,46 @@ footer.sticky-bottom {
   }
 }
 
+
+/* Align dates and descriptions across Education and Experience. */
+.timeline-table {
+  width: 100%;
+  table-layout: fixed;
+
+  th[scope="row"] {
+    width: 30%;
+    vertical-align: top;
+    padding-right: 2rem;
+    overflow-wrap: break-word;
+  }
+
+  td {
+    vertical-align: top;
+    overflow-wrap: break-word;
+  }
+}
+
+.timeline-school {
+  position: relative;
+
+  .timeline-school-logo {
+    position: absolute;
+    top: 0.2em;
+    left: -26px;
+    width: 18px;
+    height: 18px;
+    object-fit: contain;
+    border-radius: 50%;
+    background-color: #fff;
+  }
+}
+
+@media (max-width: 575.98px) {
+  .timeline-table th[scope="row"] {
+    width: 38%;
+  }
+}
+
 // Education
 .education {
   margin-top: 2rem;  // 섹션 전체 위쪽 여백
