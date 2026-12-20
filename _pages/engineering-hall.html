@@ -1,0 +1,56 @@
+---
+layout: page
+title: UAV-based 3D Reconstruction of Yonsei University Engineering Hall
+description: Junseok Lee · Yonsei University
+permalink: /projects/engineering-hall/
+nav: false
+---
+
+<link rel="stylesheet" href="{{ '/assets/css/engineering-hall.css' | relative_url }}">
+<a class="eh-back" href="{{ '/' | relative_url }}#projects">← Back to projects</a>
+
+<section class="eh-intro">
+  <p>3D reconstruction of Yonsei University Engineering Hall using drone-captured imagery.</p>
+</section>
+
+<section id="eh-viewer" class="eh-viewer" data-cloud-src="" aria-label="Engineering Hall point cloud viewer">
+  <div class="eh-toolbar">
+    <div class="eh-heading">
+      <h2>Point Cloud Viewer</h2>
+      <span id="eh-point-count" class="eh-muted">PCD</span>
+    </div>
+    <div class="eh-actions">
+      <button class="eh-button" id="eh-open" type="button">Open PCD</button>
+      <input id="eh-file" type="file" accept=".pcd" class="eh-file" hidden>
+      <button type="button" class="eh-button" id="eh-reset" disabled>Reset view</button>
+    </div>
+  </div>
+  <div class="eh-stage" id="eh-stage">
+    <div id="eh-preview" class="eh-preview">
+      <img src="{{ '/assets/gif/3DGS.gif' | relative_url }}" alt="Existing UAV-based 3D reconstruction preview of Yonsei University Engineering Hall">
+      <div class="eh-preview-caption">Reconstruction preview · Open a PCD file to explore in 3D.</div>
+    </div>
+    <div id="eh-canvas" class="eh-canvas" hidden></div>
+    <div id="eh-busy" class="eh-busy" hidden><span>Loading point cloud…</span></div>
+  </div>
+  <div class="eh-footer">
+    <div class="eh-controls">
+      <label for="eh-size">Point size</label>
+      <input id="eh-size" type="range" min="1" max="6" step="0.5" value="2" disabled>
+      <label for="eh-up">Up axis</label>
+      <select id="eh-up" disabled><option value="z">Z</option><option value="y">Y</option></select>
+    </div>
+    <p class="eh-hint">Drag to rotate · Scroll to zoom · Right-drag to pan</p>
+  </div>
+  <p id="eh-status" class="eh-status" aria-live="polite">Choose a local .pcd file to load it in your browser.</p>
+</section>
+
+<script type="importmap">
+{
+  "imports": {
+    "three": "https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js",
+    "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/"
+  }
+}
+</script>
+<script type="module" src="{{ '/assets/js/engineering-hall.js' | relative_url }}"></script>

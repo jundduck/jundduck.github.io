@@ -16,7 +16,7 @@ inline: true
     <!-- 오른쪽: 텍스트 -->
     <div class="col-md-8 col-12 pl-md-3">
       <div class="font-weight-bold mb-1">
-        UAV-based 3D Reconstruction of Yonsei University Engineering Hall
+        <a href="{{ '/projects/engineering-hall/' | relative_url }}">UAV-based 3D Reconstruction of Yonsei University Engineering Hall</a>
       </div>
 
       <!-- Team Member -->
@@ -30,6 +30,7 @@ inline: true
       <p class="mt-2 mb-1">
         3D reconstruction of Yonsei University Engineering Hall using drone-captured imagery.
       </p>
+      <div class="links mt-2"><a href="{{ '/projects/engineering-hall/' | relative_url }}" class="btn btn-sm z-depth-0" role="button">Project Page</a></div>
     </div>
   </div>
 </div>
