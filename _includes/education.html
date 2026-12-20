@@ -6,11 +6,17 @@
       {%- assign education = site.education | where_exp: "item", "item.published != false" | reverse -%} 
       {% for item in education limit: site.education_limit %} 
         <tr>
-          <th scope="row">{{ item.start_end }}</th>
-          <!-- ✅ 모든 줄을 함께 왼쪽으로 이동 -->
-          <td style="position:relative; left:-4.5em;">
-            {% if item.inline -%} 
-              {{ item.content | remove: '<p>' | remove: '</p>' | emojify }}
+          <th scope="row" style="white-space:nowrap; padding-right:1.5rem;">{{ item.start_end }}</th>
+          <td>
+            {% if item.inline -%}
+              {% if item.school_logo %}
+              <div style="display:flex; align-items:flex-start; gap:0.5rem;">
+                <img src="{{ item.school_logo | escape }}" alt="" width="36" height="36" style="flex-shrink:0; width:36px; height:36px; object-fit:contain; border-radius:50%; background-color:#fff;">
+                <div>{{ item.content | remove: '<p>' | remove: '</p>' | emojify }}</div>
+              </div>
+              {% else %}
+                {{ item.content | remove: '<p>' | remove: '</p>' | emojify }}
+              {% endif %}
             {%- else -%} 
               <a class="education-title" href="{{ item.url | relative_url }}">{{ item.title }}</a>
             {%- endif %} 
