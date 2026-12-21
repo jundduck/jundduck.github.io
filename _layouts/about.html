@@ -94,6 +94,11 @@ layout: default
           {%- include scholarships.html %}
           {%- endif %}
 
+          <!-- Club -->
+          {% if page.club -%}
+          {%- include club.html %}
+          {%- endif %}
+
           <!-- Social -->
           {%- if page.social %}
           <div class="social">

@@ -5,6 +5,7 @@ permalink: /                  # 이 페이지의 URL 경로(홈으로 설정)
 subtitle:                     # 서브타이틀(비워두면 표시 안 됨)
 
 scholarships: true     # _scholarships 폴더의 장학금 항목 표시
+club: true             # Club 섹션 표시
 
 profile:
   align: right
