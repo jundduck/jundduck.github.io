@@ -625,6 +625,15 @@ footer.sticky-bottom {
     h2 { margin-bottom: 0; }
   }
 
+  // MDB assigns white text to button-like anchors without href.
+  .links a.btn:not([href]) {
+    color: var(--global-text-color) !important;
+    &:hover, &:focus-visible {
+      color: var(--global-theme-color) !important;
+      border-color: var(--global-theme-color);
+    }
+  }
+
   .publication-filters {
     display: flex;
     flex-wrap: wrap;
@@ -841,6 +850,7 @@ footer.sticky-bottom {
 
   .timeline-org-logo {
     border-radius: 2px;
+    background-color: transparent;
   }
 }
 
