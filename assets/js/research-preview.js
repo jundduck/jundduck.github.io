@@ -2,8 +2,7 @@
   const root = document.documentElement;
   const themeButton = document.querySelector('#rp-theme');
   const themeLabel = document.querySelector('#rp-theme-label');
-  const prefersDark = window.matchMedia('(prefers-color-scheme: dark)');
-  const currentTheme = () => root.dataset.theme || (prefersDark.matches ? 'dark' : 'light');
+  const currentTheme = () => root.dataset.theme === 'dark' ? 'dark' : 'light';
   const syncThemeButton = () => {
     const isDark = currentTheme() === 'dark';
     themeLabel.textContent = isDark ? 'Light' : 'Dark';
@@ -13,10 +12,9 @@
   themeButton.addEventListener('click', () => {
     const theme = currentTheme() === 'dark' ? 'light' : 'dark';
     root.dataset.theme = theme;
-    try { localStorage.setItem('research-theme', theme); } catch (e) {}
+    try { localStorage.setItem('research-theme-v2', theme); } catch (e) {}
     syncThemeButton();
   });
-  if (prefersDark.addEventListener) prefersDark.addEventListener('change', syncThemeButton);
 
   const filters = document.querySelector('#rp-pub-filters');
   const papers = Array.from(document.querySelectorAll('[data-paper-year]'));

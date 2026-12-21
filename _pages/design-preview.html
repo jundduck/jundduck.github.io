@@ -8,6 +8,11 @@ sitemap: false
 {%- assign about_page = site.pages | where: 'url', '/' | first -%}
 {%- assign about_html = about_page.content | markdownify -%}
 {%- assign bio = about_html | split: '<p>Research Areas:' | first -%}
+{%- assign motivation = '' -%}
+{%- if bio contains '<p>Having experienced paraplegia' -%}
+  {%- assign motivation = bio | split: '<p>Having experienced paraplegia' | last | prepend: '<p>Having experienced paraplegia' -%}
+  {%- assign bio = bio | split: '<p>Having experienced paraplegia' | first -%}
+{%- endif -%}
 {%- assign interests = '' -%}
 {%- if about_html contains '<p>Research Areas:' -%}
   {%- assign interests = about_html | split: '<p>Research Areas:' | last | split: '</p>' | first | strip_html | strip | replace: ', ', ' · ' -%}
@@ -26,20 +31,17 @@ sitemap: false
   <meta name="description" content="Junseok Lee — robotics, world models and autonomous systems.">
   <title>{{ site.first_name }} {{ site.last_name }} | Research</title>
   <link rel="icon" href="{{ '/assets/img/sushi.ico' | relative_url }}">
-  <link rel="preconnect" href="https://fonts.googleapis.com">
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="{{ '/assets/css/research-preview.css' | relative_url }}">
+  <link rel="stylesheet" href="{{ '/assets/css/research-preview.css' | relative_url }}?v=2">
   <script>
-    try { const t = localStorage.getItem('research-theme'); if (t === 'light' || t === 'dark') document.documentElement.dataset.theme = t; } catch(e) {}
+    try { const t = localStorage.getItem('research-theme-v2'); document.documentElement.dataset.theme = t === 'dark' ? 'dark' : 'light'; } catch(e) {}
   </script>
 </head>
 <body>
   <a class="rp-skip" href="#main">Skip to content</a>
   <header class="rp-header">
     <div class="rp-nav">
-      <a class="rp-brand" href="#main">{{ site.first_name }} {{ site.last_name }}</a>
       <nav aria-label="Portfolio navigation">
+        <a href="#main">About</a>
         <a href="#publications">Publications</a>
         <a href="#education">Education</a>
         <a href="#experience">Experience</a>
@@ -52,18 +54,19 @@ sitemap: false
   <main class="rp-main" id="main">
     <section class="rp-hero" aria-labelledby="rp-name">
       <div class="rp-hero-copy">
-        {% if interests != empty %}<p class="rp-research">{{ interests }}</p>{% endif %}
         <h1 id="rp-name">{{ site.first_name }} {{ site.last_name }}</h1>
+        {% if interests != empty %}<p class="rp-research">{{ interests }}</p>{% endif %}
         <div class="rp-bio">{{ bio }}</div>
+        {% if motivation != empty %}<details class="rp-motivation"><summary>Personal motivation</summary><div>{{ motivation }}</div></details>{% endif %}
       </div>
       <aside class="rp-profile" aria-label="Profile and contact links">
         <img class="rp-portrait" src="{{ profile_photo | relative_url }}" alt="Portrait of {{ site.first_name }} {{ site.last_name }}" fetchpriority="high">
         <div class="rp-contact">
-          {% if emails != empty %}<div class="rp-emails">{{ emails }}</div>{% elsif site.email %}<a href="mailto:{{ site.email }}">{{ site.email }}</a>{% endif %}
+          {% if emails != empty %}<div class="rp-emails">{{ emails | replace: '</a>,', '</a><br>' }}</div>{% elsif site.email %}<a href="mailto:{{ site.email }}">{{ site.email }}</a>{% endif %}
           <div class="rp-social">
-            {% if site.github_username %}<a href="https://github.com/{{ site.github_username }}">GitHub <span aria-hidden="true">↗</span></a>{% endif %}
-            {% if site.scholar_userid %}<a href="https://scholar.google.com/citations?user={{ site.scholar_userid }}">Scholar <span aria-hidden="true">↗</span></a>{% endif %}
-            {% if site.linkedin_username %}<a href="https://www.linkedin.com/in/{{ site.linkedin_username }}/">LinkedIn <span aria-hidden="true">↗</span></a>{% endif %}
+            {% if site.github_username %}<a href="https://github.com/{{ site.github_username }}">GitHub</a>{% endif %}
+            {% if site.scholar_userid %}<a href="https://scholar.google.com/citations?user={{ site.scholar_userid }}">Scholar</a>{% endif %}
+            {% if site.linkedin_username %}<a href="https://www.linkedin.com/in/{{ site.linkedin_username }}/">LinkedIn</a>{% endif %}
           </div>
         </div>
       </aside>
@@ -165,6 +168,6 @@ sitemap: false
       <a href="#main">Back to top ↑</a>
     </footer>
   </main>
-  <script defer src="{{ '/assets/js/research-preview.js' | relative_url }}"></script>
+  <script defer src="{{ '/assets/js/research-preview.js' | relative_url }}?v=2"></script>
 </body>
 </html>
