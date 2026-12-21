@@ -15,7 +15,7 @@
                         {% if item.organization_logo contains '://' %}
                           <img src="{{ item.organization_logo | escape }}" alt="" width="18" height="18" class="timeline-school-logo">
                         {% else %}
-                          <img src="{{ item.organization_logo | relative_url }}" alt="" width="18" height="18" class="timeline-school-logo">
+                          <img src="{{ item.organization_logo | relative_url }}" alt="" width="18" height="18" class="timeline-school-logo timeline-org-logo">
                         {% endif %}
                         {{ item.content | remove: '<p>' | remove: '</p>' | emojify }}
                       </div>
