@@ -17,7 +17,7 @@
           {%- endif -%}
         {%- endif -%}
         </div> -->
-        <div class="row no-gutters align-items-start publication-entry">
+        <div class="row no-gutters align-items-start publication-entry" data-venue-scope="{{ entry.venue_scope | default: 'unclassified' | downcase | escape }}">
           <div class="col-md-4 col-12 mb-3 mb-md-0 publication-image">
               {%- if entry.img_path -%}
                 {% include figure.html path=entry.img_path class="img-fluid rounded z-depth-1" zoomable=true %}

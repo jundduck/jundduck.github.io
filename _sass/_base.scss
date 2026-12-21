@@ -614,6 +614,57 @@ footer.sticky-bottom {
 
 .publications {
   margin-top: 2rem;
+  .publication-heading {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 0.75rem;
+    margin-bottom: 1rem;
+
+    h2 { margin-bottom: 0; }
+  }
+
+  .publication-filters {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.85rem;
+
+    &[hidden] { display: none; }
+
+    button {
+      appearance: none;
+      background: transparent;
+      border: 0;
+      border-bottom: 2px solid transparent;
+      color: var(--global-text-color);
+      font-family: inherit;
+      font-size: 0.875rem;
+      font-weight: 400;
+      padding: 0.2rem 0.15rem;
+      cursor: pointer;
+
+      &:hover, &[aria-pressed="true"] {
+        color: var(--global-theme-color);
+      }
+
+      &[aria-pressed="true"] {
+        border-bottom-color: var(--global-theme-color);
+        font-weight: 600;
+      }
+
+      &:focus-visible {
+        outline: 2px solid var(--global-theme-color);
+        outline-offset: 3px;
+      }
+    }
+  }
+
+  ol.bibliography > li[hidden] {
+    display: none !important;
+  }
+
   h1 {
     color: var(--global-theme-color);
     font-size: 2rem;
@@ -798,6 +849,10 @@ footer.sticky-bottom {
 // Education
 .education {
   margin-top: 2rem;  // 섹션 전체 위쪽 여백
+
+  .timeline-table td ul {
+    font-size: 0.9em;
+  }
 
   h1 {
     color: var(--global-theme-color);  // 제목 색상 (사이트 메인 색상 변수)

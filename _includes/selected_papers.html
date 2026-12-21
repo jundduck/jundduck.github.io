@@ -1,4 +1,13 @@
-<div class="publications">
-  <h2>Publications</h2>
+<div class="publications" data-publication-filter>
+  <div class="publication-heading">
+    <h2>Publications</h2>
+    <div class="publication-filters" role="group" aria-label="Filter publications by conference type" hidden>
+      <button type="button" data-scope="all" aria-pressed="true">All</button>
+      <button type="button" data-scope="international" aria-pressed="false">International</button>
+      <button type="button" data-scope="domestic" aria-pressed="false">Domestic</button>
+    </div>
+  </div>
+  <span class="sr-only" data-publication-status aria-live="polite"></span>
   {% bibliography -f papers -q @*[selected=true]* %}
 </div>
+<script defer src="{{ '/assets/js/publication-filter.js' | relative_url }}"></script>
