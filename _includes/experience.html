@@ -10,7 +10,18 @@
                   <th scope="row">{{ item.start_end }}</th>
                   <td>
                     {% if item.inline -%} 
-                      {{ item.content | remove: '<p>' | remove: '</p>' | emojify }}
+                      {% if item.organization_logo %}
+                      <div class="timeline-school">
+                        {% if item.organization_logo contains '://' %}
+                          <img src="{{ item.organization_logo | escape }}" alt="" width="18" height="18" class="timeline-school-logo">
+                        {% else %}
+                          <img src="{{ item.organization_logo | relative_url }}" alt="" width="18" height="18" class="timeline-school-logo">
+                        {% endif %}
+                        {{ item.content | remove: '<p>' | remove: '</p>' | emojify }}
+                      </div>
+                      {% else %}
+                        {{ item.content | remove: '<p>' | remove: '</p>' | emojify }}
+                      {% endif %}
                     {%- else -%} 
                       <a class="experience-title" href="{{ item.url | relative_url }}">{{ item.title }}</a>
                     {%- endif %} 
