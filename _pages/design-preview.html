@@ -1,0 +1,170 @@
+---
+layout: none
+title: Junseok Lee
+permalink: /design-preview/
+nav: false
+sitemap: false
+---
+{%- assign about_page = site.pages | where: 'url', '/' | first -%}
+{%- assign about_html = about_page.content | markdownify -%}
+{%- assign bio = about_html | split: '<p>Research Areas:' | first -%}
+{%- assign interests = '' -%}
+{%- if about_html contains '<p>Research Areas:' -%}
+  {%- assign interests = about_html | split: '<p>Research Areas:' | last | split: '</p>' | first | strip_html | strip | replace: ', ', ' · ' -%}
+{%- endif -%}
+{%- assign emails = '' -%}
+{%- if about_html contains '<p>Email:' -%}
+  {%- assign emails = about_html | split: '<p>Email:' | last | split: '</p>' | first | strip -%}
+{%- endif -%}
+{%- assign profile_photo = about_page.profile.image | default: 'profile.jpg' | prepend: '/assets/img/' -%}
+<!DOCTYPE html>
+<html lang="{{ site.lang | default: 'en' }}">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="robots" content="noindex, nofollow">
+  <meta name="description" content="Junseok Lee — robotics, world models and autonomous systems.">
+  <title>{{ site.first_name }} {{ site.last_name }} | Research</title>
+  <link rel="icon" href="{{ '/assets/img/sushi.ico' | relative_url }}">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="{{ '/assets/css/research-preview.css' | relative_url }}">
+  <script>
+    try { const t = localStorage.getItem('research-theme'); if (t === 'light' || t === 'dark') document.documentElement.dataset.theme = t; } catch(e) {}
+  </script>
+</head>
+<body>
+  <a class="rp-skip" href="#main">Skip to content</a>
+  <header class="rp-header">
+    <div class="rp-nav">
+      <a class="rp-brand" href="#main">{{ site.first_name }} {{ site.last_name }}</a>
+      <nav aria-label="Portfolio navigation">
+        <a href="#publications">Publications</a>
+        <a href="#education">Education</a>
+        <a href="#experience">Experience</a>
+        <a href="#projects">Projects</a>
+      </nav>
+      <button type="button" class="rp-theme" id="rp-theme" aria-label="Switch color theme"><span aria-hidden="true" class="rp-theme-dot"></span><span id="rp-theme-label">Theme</span></button>
+    </div>
+  </header>
+
+  <main class="rp-main" id="main">
+    <section class="rp-hero" aria-labelledby="rp-name">
+      <div class="rp-hero-copy">
+        {% if interests != empty %}<p class="rp-research">{{ interests }}</p>{% endif %}
+        <h1 id="rp-name">{{ site.first_name }} {{ site.last_name }}</h1>
+        <div class="rp-bio">{{ bio }}</div>
+      </div>
+      <aside class="rp-profile" aria-label="Profile and contact links">
+        <img class="rp-portrait" src="{{ profile_photo | relative_url }}" alt="Portrait of {{ site.first_name }} {{ site.last_name }}" fetchpriority="high">
+        <div class="rp-contact">
+          {% if emails != empty %}<div class="rp-emails">{{ emails }}</div>{% elsif site.email %}<a href="mailto:{{ site.email }}">{{ site.email }}</a>{% endif %}
+          <div class="rp-social">
+            {% if site.github_username %}<a href="https://github.com/{{ site.github_username }}">GitHub <span aria-hidden="true">↗</span></a>{% endif %}
+            {% if site.scholar_userid %}<a href="https://scholar.google.com/citations?user={{ site.scholar_userid }}">Scholar <span aria-hidden="true">↗</span></a>{% endif %}
+            {% if site.linkedin_username %}<a href="https://www.linkedin.com/in/{{ site.linkedin_username }}/">LinkedIn <span aria-hidden="true">↗</span></a>{% endif %}
+          </div>
+        </div>
+      </aside>
+    </section>
+
+    {%- assign news_document = site.news | first -%}
+    {%- assign news = news_document.entries | where_exp: 'item', 'item.published != false' | sort: 'date' | reverse -%}
+    {% if news != empty %}
+    <section class="rp-section rp-news" id="news" aria-labelledby="news-title">
+      <div class="rp-section-heading"><h2 id="news-title">News</h2></div>
+      <ol class="rp-timeline rp-news-list">
+        {% for item in news limit: 4 %}
+        <li><time datetime="{{ item.date }}">{{ item.date | date: "%b %-d, %Y" }}</time><div>{{ item.content | markdownify }}</div></li>
+        {% endfor %}
+      </ol>
+      {% if news.size > 4 %}
+      <details class="rp-more"><summary>Earlier news <span aria-hidden="true">↓</span></summary><ol class="rp-timeline rp-news-list">
+        {% for item in news offset: 4 %}
+        <li><time datetime="{{ item.date }}">{{ item.date | date: "%b %-d, %Y" }}</time><div>{{ item.content | markdownify }}</div></li>
+        {% endfor %}
+      </ol></details>
+      {% endif %}
+    </section>
+    {% endif %}
+
+    <section class="rp-section" id="publications" aria-labelledby="pub-title">
+      <div class="rp-section-heading">
+        <h2 id="pub-title">Publications</h2>
+        <div id="rp-pub-filters" class="rp-filter" role="group" aria-label="Filter publications by year" hidden></div>
+      </div>
+      <div class="rp-publications">{% bibliography -f papers -q @*[selected=true]* --template research_bib %}</div>
+    </section>
+
+    <section class="rp-section" id="education" aria-labelledby="education-title">
+      <div class="rp-section-heading"><h2 id="education-title">Education</h2></div>
+      {%- assign education = site.education | where_exp: 'item', 'item.published != false' | reverse -%}
+      <ol class="rp-timeline rp-career-list">
+        {% for item in education %}
+        <li><span class="rp-date">{{ item.start_end }}</span><div class="rp-timeline-copy">
+          {% if item.school_logo %}<img class="rp-school-logo" src="{{ item.school_logo | escape }}" alt="" width="18" height="18" loading="lazy">{% endif %}
+          {% if item.inline %}{{ item.content }}{% else %}<a href="{{ item.url | relative_url }}">{{ item.title }}</a>{% endif %}
+        </div></li>
+        {% endfor %}
+      </ol>
+    </section>
+
+    <section class="rp-section" id="experience" aria-labelledby="experience-title">
+      <div class="rp-section-heading"><h2 id="experience-title">Experience</h2></div>
+      {%- assign experience = site.experience | where_exp: 'item', 'item.published != false' | reverse -%}
+      <ol class="rp-timeline rp-career-list">
+      {% for item in experience %}
+        <li><span class="rp-date">{{ item.start_end }}</span><div class="rp-timeline-copy">{% if item.inline %}{{ item.content }}{% else %}<a href="{{ item.url | relative_url }}">{{ item.title }}</a>{% endif %}</div></li>
+      {% endfor %}
+      </ol>
+    </section>
+
+    <section class="rp-section" id="projects" aria-labelledby="project-title">
+      <div class="rp-section-heading"><h2 id="project-title">Projects</h2></div>
+      {%- assign projects = site.project | where_exp: 'item', 'item.published != false' | reverse -%}
+      <div class="rp-projects rp-card-grid">
+        {% for item in projects %}
+          <article class="rp-card">
+            {% if item.inline %}{{ item.content | replace: '<img ', '<img loading="lazy" decoding="async" ' }}{% else %}<a href="{{ item.url | relative_url }}">{{ item.title }}</a>{% endif %}
+          </article>
+        {% endfor %}
+      </div>
+    </section>
+
+    <section class="rp-section" id="competitions" aria-labelledby="competition-title">
+      <div class="rp-section-heading"><h2 id="competition-title">Competitions</h2></div>
+      {%- assign competitions = site.competition | where_exp: 'item', 'item.published != false' | reverse -%}
+      <div class="rp-card-grid" id="rp-competitions">
+        {% for item in competitions %}
+          <article class="rp-card">
+            {% if item.inline %}{{ item.content | replace: '<img ', '<img loading="lazy" decoding="async" ' }}{% else %}<a href="{{ item.url | relative_url }}">{{ item.title }}</a>{% endif %}
+          </article>
+        {% endfor %}
+      </div>
+    </section>
+
+    <div class="rp-achievements">
+      <section class="rp-section" id="honors" aria-labelledby="honors-title">
+        <div class="rp-section-heading"><h2 id="honors-title">Honors &amp; Awards</h2></div>
+        {%- assign honors = site.honors | where_exp: 'item', 'item.published != false' | reverse -%}
+        {% for item in honors %}<div class="rp-honors">{% if item.inline %}{{ item.content }}{% else %}<a href="{{ item.url | relative_url }}">{{ item.title }}</a>{% endif %}</div>{% endfor %}
+      </section>
+      <section class="rp-section" id="scholarships" aria-labelledby="scholarships-title">
+        <div class="rp-section-heading"><h2 id="scholarships-title">Scholarships</h2></div>
+        {%- assign scholarships = site.scholarships | where_exp: 'item', 'item.published != false' | sort: 'date' | reverse -%}
+        <div class="rp-scholarships">
+        {% for item in scholarships %}<article>{% if item.inline %}{{ item.content }}{% else %}<a href="{{ item.url | relative_url }}">{{ item.title }}</a>{% endif %}</article>{% endfor %}
+        </div>
+      </section>
+    </div>
+
+    <footer class="rp-footer">
+      <span>© {{ "now" | date: "%Y" }} {{ site.first_name }} {{ site.last_name }}</span>
+      <a href="{{ '/' | relative_url }}">Current homepage <span aria-hidden="true">↗</span></a>
+      <a href="#main">Back to top ↑</a>
+    </footer>
+  </main>
+  <script defer src="{{ '/assets/js/research-preview.js' | relative_url }}"></script>
+</body>
+</html>

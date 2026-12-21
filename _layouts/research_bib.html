@@ -1,0 +1,41 @@
+---
+---
+{%- assign venue = entry.journal | default: entry.booktitle -%}
+<article class="rp-paper" data-paper-year="{{ entry.year | escape }}">
+  {% if entry.img_path and entry.img_path != empty %}
+  <div class="rp-paper-media">
+    {% if entry.img_path contains '://' %}
+    <img src="{{ entry.img_path }}" alt="" loading="lazy" decoding="async">
+    {% else %}
+    <img src="{{ entry.img_path | prepend: '/' | relative_url }}" alt="" loading="lazy" decoding="async">
+    {% endif %}
+  </div>
+  {% endif %}
+  <div class="rp-paper-copy">
+    <p class="rp-paper-venue" title="{{ venue | strip_html | escape }}">{{ entry.abbr | default: venue | strip_html }}{% if entry.year %} · {{ entry.year }}{% endif %}</p>
+    <h3>{{ entry.title }}</h3>
+    <p class="rp-authors">
+      {%- for author in entry.author_array -%}
+        {%- assign given = author.first | remove: '*' | strip | downcase -%}
+        {%- assign family = author.last | remove: '*' | strip | downcase -%}
+        {%- if given == 'junseok' and family == 'lee' -%}<strong>{{ author.first }} {{ author.last }}</strong>{%- else -%}{{ author.first }} {{ author.last }}{%- endif -%}
+        {%- unless forloop.last -%},&nbsp;{% endunless -%}
+      {%- endfor -%}
+    </p>
+    {% if entry.additional_info and entry.additional_info != empty %}<p class="rp-paper-note">{{ entry.additional_info }}</p>{% endif %}
+    {% if entry.additional_info2 and entry.additional_info2 != empty %}<p class="rp-paper-note">{{ entry.additional_info2 }}</p>{% endif %}
+    <div class="rp-paper-actions">
+      {% if entry.arxiv and entry.arxiv != empty %}<a href="https://arxiv.org/abs/{{ entry.arxiv }}">arXiv ↗</a>{% endif %}
+      {% if entry.html contains '://' %}<a href="{{ entry.html }}">Paper ↗</a>{% elsif entry.url contains '://' %}<a href="{{ entry.url }}">Paper ↗</a>{% endif %}
+      {% if entry.pdf and entry.pdf != empty %}{% if entry.pdf contains '://' %}<a href="{{ entry.pdf }}">PDF ↗</a>{% else %}<a href="{{ entry.pdf | prepend: '/assets/pdf/' | relative_url }}">PDF ↗</a>{% endif %}{% endif %}
+      {% if entry.project and entry.project != empty %}<a href="{{ entry.project }}">Project ↗</a>{% endif %}
+      {% if entry.code and entry.code != empty %}<a href="{{ entry.code }}">Code ↗</a>{% endif %}
+      {% if entry.poster and entry.poster != empty %}{% if entry.poster contains '://' %}<a href="{{ entry.poster }}">Poster ↗</a>{% else %}<a href="{{ entry.poster | prepend: '/assets/pdf/' | relative_url }}">Poster ↗</a>{% endif %}{% endif %}
+      {% if entry.slides and entry.slides != empty %}{% if entry.slides contains '://' %}<a href="{{ entry.slides }}">Slides ↗</a>{% else %}<a href="{{ entry.slides | prepend: '/assets/pdf/' | relative_url }}">Slides ↗</a>{% endif %}{% endif %}
+      {% if entry.supp and entry.supp != empty %}{% if entry.supp contains '://' %}<a href="{{ entry.supp }}">Supplement ↗</a>{% else %}<a href="{{ entry.supp | prepend: '/assets/pdf/' | relative_url }}">Supplement ↗</a>{% endif %}{% endif %}
+      {% if entry.blog and entry.blog != empty %}<a href="{{ entry.blog }}">Blog ↗</a>{% endif %}
+    </div>
+    {% if entry.abstract and entry.abstract != empty %}<details class="rp-paper-abstract"><summary>Abstract</summary><p>{{ entry.abstract }}</p></details>{% endif %}
+    {% if entry.bibtex_show %}<details class="rp-paper-abstract"><summary>BibTeX</summary><pre>{{ entry.bibtex | escape }}</pre></details>{% endif %}
+  </div>
+</article>
