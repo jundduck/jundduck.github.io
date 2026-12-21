@@ -192,9 +192,6 @@
           {%- if entry.blog %}
             <a href="{{ entry.blog }}" class="resource-link"><i class="fas fa-pen" aria-hidden="true"></i><span>Blog</span></a>
           {%- endif %}
-          {%- if entry.code %}
-            {% if entry.code == blank %}<span class="resource-link resource-disabled" aria-disabled="true" title="Not available yet"><i class="fas fa-code" aria-hidden="true"></i><span>Code</span></span>{% else %}<a href="{{ entry.code }}" class="resource-link"><i class="fas fa-code" aria-hidden="true"></i><span>Code</span></a>{% endif %}
-          {%- endif %}
           {%- if entry.poster %}
             {% if entry.poster contains '://' -%}
             <a href="{{ entry.poster }}" class="resource-link"><i class="fas fa-image" aria-hidden="true"></i><span>Poster</span></a>

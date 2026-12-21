@@ -24,13 +24,20 @@ category: car
       <div class="text"><strong>Participants:</strong> Junseok Lee, Hyeonseo Oh, Woongje Jo, Jeanho Kim </div>
 
       <!-- Host -->
-      <div class="text-muted"></div>
+      <div class="text-muted">ICCAS, 2025</div>
 
 
       <!-- Brief Explanation -->
       <p class="mt-2 mb-1">
         Autonomous Driving F1 vehicle using Reinforcement Learning and SLAM.
       </p>
+
+      <div class="links resource-links">
+        <span class="resource-link resource-disabled" aria-disabled="true" title="Not available yet"><i class="fas fa-play" aria-hidden="true"></i><span>Demo</span></span>
+        <span class="resource-link resource-disabled" aria-disabled="true" title="Not available yet"><i class="fas fa-trophy" aria-hidden="true"></i><span>Award</span></span>
+        <a href="https://pnurise.pusan.ac.kr/bbs/pnurise/1925/1332789/artclView.do" class="resource-link"><i class="fas fa-newspaper" aria-hidden="true"></i><span>News</span></a>
+        <a href="https://2025.iccas.org/?page_id=5104" class="resource-link"><i class="fas fa-globe" aria-hidden="true"></i><span>Official</span></a>
+      </div>
     </div>
   </div>
 </div>

@@ -34,7 +34,12 @@ category: drone
 
       <div class="links resource-links">
         <span class="resource-link resource-disabled" aria-disabled="true" title="Not available yet"><i class="fas fa-play" aria-hidden="true"></i><span>Demo</span></span>
+        {% assign asan_certificate = site.static_files | where: 'name', 'asan-award.pdf' | first %}
+        {% if asan_certificate %}
+        <a href="{{ asan_certificate.path | relative_url }}" class="resource-link" target="_blank" rel="noopener noreferrer"><i class="fas fa-trophy" aria-hidden="true"></i><span>Award</span></a>
+        {% else %}
         <span class="resource-link resource-disabled" aria-disabled="true" title="Not available yet"><i class="fas fa-trophy" aria-hidden="true"></i><span>Award</span></span>
+        {% endif %}
         <a href="https://blog.naver.com/asan_nanum/223661612291" class="resource-link"><i class="fas fa-newspaper" aria-hidden="true"></i><span>News</span></a>
         <a href="https://univerct.asan-nanum.org/" class="resource-link"><i class="fas fa-globe" aria-hidden="true"></i><span>Official</span></a>
       </div>
