@@ -854,6 +854,11 @@ footer.sticky-bottom {
   }
 }
 
+// The navy MOTIF mark needs additional contrast on the dark background.
+html[data-theme='dark'] .timeline-org-logo[data-organization-logo="motif"] {
+  filter: brightness(3);
+}
+
 @media (max-width: 575.98px) {
   .timeline-table th[scope="row"] {
     width: 38%;
