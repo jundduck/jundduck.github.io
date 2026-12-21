@@ -2,6 +2,7 @@
 layout: post
 title: QRC Korea (Quadruped Robot Challenge)
 inline: true
+category: quadruped
 ---
 
 <div class="competition-entry">

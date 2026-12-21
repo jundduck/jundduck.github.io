@@ -612,9 +612,9 @@ footer.sticky-bottom {
   }
 }
 
-.publications {
-  margin-top: 2rem;
-  .publication-heading {
+// Matching controls for the Publications and Competitions sections.
+.publications, .competition {
+  .publication-heading, .competition-heading {
     display: flex;
     align-items: baseline;
     justify-content: space-between;
@@ -624,17 +624,7 @@ footer.sticky-bottom {
 
     h2 { margin-bottom: 0; }
   }
-
-  // MDB assigns white text to button-like anchors without href.
-  .links a.btn:not([href]) {
-    color: var(--global-text-color) !important;
-    &:hover, &:focus-visible {
-      color: var(--global-theme-color) !important;
-      border-color: var(--global-theme-color);
-    }
-  }
-
-  .publication-filters {
+  .publication-filters, .competition-filters {
     display: flex;
     flex-wrap: wrap;
     align-items: center;
@@ -669,6 +659,25 @@ footer.sticky-bottom {
       }
     }
   }
+}
+
+.competition tr[data-competition-category][hidden],
+.competition [data-competition-empty][hidden] {
+  display: none !important;
+}
+
+.publications {
+  margin-top: 2rem;
+
+  // MDB assigns white text to button-like anchors without href.
+  .links a.btn:not([href]) {
+    color: var(--global-text-color) !important;
+    &:hover, &:focus-visible {
+      color: var(--global-theme-color) !important;
+      border-color: var(--global-theme-color);
+    }
+  }
+
 
   ol.bibliography > li[hidden] {
     display: none !important;

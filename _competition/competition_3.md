@@ -2,6 +2,7 @@
 layout: post
 title: Robot Aircraft Competition
 inline: true
+category: drone
 ---
 
 <div class="competition-entry">

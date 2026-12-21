@@ -2,6 +2,7 @@
 layout: post
 title: A1 Autonomous Car Challenge 
 inline: true
+category: car
 ---
 
 

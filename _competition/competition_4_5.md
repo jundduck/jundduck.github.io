@@ -2,6 +2,7 @@
 layout: post
 title: F1TENTH Autonomous Racing
 inline: true
+category: car
 ---
 
 <div class="competition-entry">

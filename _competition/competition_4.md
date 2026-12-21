@@ -2,6 +2,7 @@
 layout: post
 title: HL FMA 2025 Autonomous Driving Competition
 inline: true
+category: car
 ---
 
 

@@ -2,6 +2,7 @@
 layout: post
 title: Asan Nanum Foundation Climate Tech Start-up Competition
 inline: true
+category: drone
 ---
 
 <div class="competition-entry">
