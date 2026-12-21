@@ -31,7 +31,10 @@ sitemap: false
   <meta name="description" content="Junseok Lee — robotics, world models and autonomous systems.">
   <title>{{ site.first_name }} {{ site.last_name }} | Research</title>
   <link rel="icon" href="{{ '/assets/img/sushi.ico' | relative_url }}">
-  <link rel="stylesheet" href="{{ '/assets/css/research-preview.css' | relative_url }}?v=2">
+  <link rel="preconnect" href="https://api.fontshare.com">
+  <link rel="preconnect" href="https://cdn.fontshare.com" crossorigin>
+  <link rel="stylesheet" href="https://api.fontshare.com/v2/css?f[]=satoshi@400,500,700,900&amp;f[]=cabinet-grotesk@700,800&amp;display=swap">
+  <link rel="stylesheet" href="{{ '/assets/css/research-preview.css' | relative_url }}?v=3">
   <script>
     try { const t = localStorage.getItem('research-theme-v2'); document.documentElement.dataset.theme = t === 'dark' ? 'dark' : 'light'; } catch(e) {}
   </script>
@@ -56,7 +59,7 @@ sitemap: false
       <div class="rp-hero-copy">
         <h1 id="rp-name">{{ site.first_name }} {{ site.last_name }}</h1>
         {% if interests != empty %}<p class="rp-research">{{ interests }}</p>{% endif %}
-        <div class="rp-bio">{{ bio }}</div>
+        <div class="rp-bio">{{ bio | replace: 'M.S. student', '<strong>M.S. student</strong>' | replace: 'robotics and autonomous driving technologies', '<strong>robotics and autonomous driving technologies</strong>' }}</div>
         {% if motivation != empty %}<details class="rp-motivation"><summary>Personal motivation</summary><div>{{ motivation }}</div></details>{% endif %}
       </div>
       <aside class="rp-profile" aria-label="Profile and contact links">
