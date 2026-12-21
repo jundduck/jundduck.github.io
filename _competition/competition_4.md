@@ -34,11 +34,11 @@ category: car
         GPS-RTK-Based Hennes Vehicle Modification Self-Driving Competition.
       </p>
 
-      <div class="links">
-        <a class="btn btn-sm z-depth-0 disabled" role="button" aria-disabled="true" tabindex="-1">Demo</a>
-        <a href="{{ '/assets/pdf/awards/hlfma-2025-award.pdf' | relative_url }}" class="btn btn-sm z-depth-0" role="button" target="_blank" rel="noopener noreferrer">Award</a>
-        <a href="https://www.kado.net/news/articleView.html?idxno=2008223" class="btn btn-sm z-depth-0" role="button">News</a>
-        <a href="https://cafe.naver.com/hlfma" class="btn btn-sm z-depth-0" role="button">Official</a>
+      <div class="links resource-links">
+        <span class="resource-link resource-disabled" aria-disabled="true" title="Not available yet"><i class="fas fa-play" aria-hidden="true"></i><span>Demo</span></span>
+        <a href="{{ '/assets/pdf/awards/hlfma-2025-award.pdf' | relative_url }}" class="resource-link" target="_blank" rel="noopener noreferrer"><i class="fas fa-trophy" aria-hidden="true"></i><span>Award</span></a>
+        <a href="https://www.kado.net/news/articleView.html?idxno=2008223" class="resource-link"><i class="fas fa-newspaper" aria-hidden="true"></i><span>News</span></a>
+        <a href="https://cafe.naver.com/hlfma" class="resource-link"><i class="fas fa-globe" aria-hidden="true"></i><span>Official</span></a>
       </div>
     </div>
   </div>

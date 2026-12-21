@@ -31,11 +31,11 @@ category: drone
         VTOL aircraft and Autonomous Flight, recognition and rescue, and use of robot grippers.
       </p>
 
-      <div class="links">
-        <a href="https://www.youtube.com/watch?v=st1-NGb6fO4" class="btn btn-sm z-depth-0" role="button">Demo</a>
-        <a href="{{ '/assets/pdf/awards/robot-aircraft-award.pdf' | relative_url }}" class="btn btn-sm z-depth-0" role="button" target="_blank" rel="noopener noreferrer">Award</a>
-        <a href="https://www.jinju.news/front/news/view.do?articleId=ARTICLE_00038106" class="btn btn-sm z-depth-0" role="button">News</a>
-        <a href="https://cafe.naver.com/koreauav" class="btn btn-sm z-depth-0" role="button">Official</a>
+      <div class="links resource-links">
+        <a href="https://www.youtube.com/watch?v=st1-NGb6fO4" class="resource-link"><i class="fas fa-play" aria-hidden="true"></i><span>Demo</span></a>
+        <a href="{{ '/assets/pdf/awards/robot-aircraft-award.pdf' | relative_url }}" class="resource-link" target="_blank" rel="noopener noreferrer"><i class="fas fa-trophy" aria-hidden="true"></i><span>Award</span></a>
+        <a href="https://www.jinju.news/front/news/view.do?articleId=ARTICLE_00038106" class="resource-link"><i class="fas fa-newspaper" aria-hidden="true"></i><span>News</span></a>
+        <a href="https://cafe.naver.com/koreauav" class="resource-link"><i class="fas fa-globe" aria-hidden="true"></i><span>Official</span></a>
       </div>
     </div>
   </div>

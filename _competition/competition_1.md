@@ -32,11 +32,11 @@ category: drone
         for autonomous drone victim detection in complex terrain.
       </p>
 
-      <div class="links">
-        <a class="btn btn-sm z-depth-0 disabled" role="button" aria-disabled="true" tabindex="-1">Demo</a>
-        <a class="btn btn-sm z-depth-0 disabled" role="button" aria-disabled="true" tabindex="-1">Award</a>
-        <a href="https://blog.naver.com/asan_nanum/223661612291" class="btn btn-sm z-depth-0" role="button">News</a>
-        <a href="https://univerct.asan-nanum.org/" class="btn btn-sm z-depth-0" role="button">Official</a>
+      <div class="links resource-links">
+        <span class="resource-link resource-disabled" aria-disabled="true" title="Not available yet"><i class="fas fa-play" aria-hidden="true"></i><span>Demo</span></span>
+        <span class="resource-link resource-disabled" aria-disabled="true" title="Not available yet"><i class="fas fa-trophy" aria-hidden="true"></i><span>Award</span></span>
+        <a href="https://blog.naver.com/asan_nanum/223661612291" class="resource-link"><i class="fas fa-newspaper" aria-hidden="true"></i><span>News</span></a>
+        <a href="https://univerct.asan-nanum.org/" class="resource-link"><i class="fas fa-globe" aria-hidden="true"></i><span>Official</span></a>
       </div>
 
     </div>

@@ -42,3 +42,61 @@ $max-content-width: {{ site.max_width }};
     }
   }
 }
+
+// Resource links for publications and competitions (Icon links).
+.publication-entry .resource-links,
+.competition-entry .resource-links {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.35rem 0.85rem;
+  margin: 0.5rem 0 0.45rem;
+  padding: 0;
+
+  .resource-link {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.38rem;
+    appearance: none;
+    color: var(--global-text-color);
+    background: transparent;
+    border: 0;
+    border-radius: 0;
+    box-shadow: none;
+    min-width: 0;
+    margin: 0;
+    padding: 0.2rem 0;
+    font: 500 0.82rem/1.4 Roboto, Arial, sans-serif;
+    text-transform: none;
+    letter-spacing: 0;
+    white-space: nowrap;
+    text-decoration: none;
+    cursor: pointer;
+
+    i {
+      color: var(--global-theme-color);
+      font-size: 0.86rem;
+      min-width: 1em;
+      text-align: center;
+    }
+    span { color: inherit; }
+
+    &:not(.resource-disabled):hover,
+    &[aria-expanded="true"] {
+      color: var(--global-theme-color);
+      text-decoration: underline;
+      text-underline-offset: 3px;
+    }
+    &:focus-visible {
+      outline: 2px solid var(--global-theme-color);
+      outline-offset: 3px;
+    }
+    &.resource-disabled {
+      color: var(--global-text-color);
+      opacity: 0.43;
+      cursor: default;
+      i { color: inherit; }
+    }
+  }
+}
