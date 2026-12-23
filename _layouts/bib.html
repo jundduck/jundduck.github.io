@@ -66,12 +66,12 @@
             
             {%- capture author_name -%}
               {%- if author_is_self -%}
-                <strong class="author-self">{{author.first}} {{author.last}}</strong>
+                <strong class="author-self">{{author.first | remove: '*' | strip}} {{author.last | remove: '*' | strip}}</strong>
               {%- else -%}
                 {%- if coauthor_url -%}
-                  <a style="text-decoration: none" href="{{coauthor_url}}">{{author.first}} {{author.last}}</a>
+                  <a style="text-decoration: none" href="{{coauthor_url}}">{{author.first | remove: '*' | strip}} {{author.last | remove: '*' | strip}}</a>
                 {%- else -%}
-                  {{author.first}} {{author.last}}
+                  {{author.first | remove: '*' | strip}} {{author.last | remove: '*' | strip}}
                 {%- endif -%}
               {%- endif -%}
             {%- endcapture -%}
@@ -97,7 +97,7 @@
             {% endif %}
             {% assign more_authors_show = '' %}
             {%- for author in entry.author_array offset: author_array_limit -%}
-              {% assign more_authors_show = more_authors_show | append: author.last | append: ", " | append: author.first %}
+              {% assign more_authors_show = more_authors_show | append: author.last | append: ", " | append: author.first | remove: '*' %}
               {% unless forloop.last %}
                 {% assign more_authors_show = more_authors_show | append: ",&nbsp;" %}
               {% endunless %}
