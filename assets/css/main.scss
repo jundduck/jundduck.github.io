@@ -160,3 +160,26 @@ table.table a:not(.btn):not(.resource-link) {
 html[data-theme='dark'] .publications ol.bibliography li .author {
   color: #a9adb3;
 }
+
+
+// About page: distinguish the current research note and keep email links neutral.
+.post .about-current-work {
+  color: #686e73;
+  font-size: 0.9rem;
+  line-height: 1.65;
+}
+
+html[data-theme='dark'] .post .about-current-work {
+  color: #a9adb3;
+}
+
+.post .about-contact a {
+  color: var(--global-text-color);
+  font-weight: 700;
+
+  &:hover,
+  &:focus-visible {
+    color: var(--global-text-color);
+    text-decoration: underline;
+  }
+}

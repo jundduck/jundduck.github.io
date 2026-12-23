@@ -24,13 +24,12 @@ services: false        # _services 폴더의 항목들을 표시함
 social: true           # 페이지 하단에 소셜 아이콘(LinkedIn, GitHub 등)을 표시함
 ---
 
-I am an M.S. student at [Yonsei University](https://www.yonsei.ac.kr/sc/index.do), South Korea.
+I am an incoming M.S. student in **Computer Science** at [Yonsei University](https://www.yonsei.ac.kr/sc/index.do), joining **Troii Lab** in March 2027.
 
-My research interests lie in developing robotics and autonomous driving technologies that assist people in everyday life and expand their freedom of movement. I am particularly interested in how robots and autonomous vehicles perceive, make decisions, and act safely in complex and changing real-world environments. Alongside improving technical performance, I aim to make these technologies useful in practice and contribute to people’s independence and quality of life.
+My goal is to develop **intelligent robotic systems** that can operate reliably in complex and changing real-world environments. I am particularly interested in how **world models** and **world action models** can help robots anticipate future states, learn effective actions, and make decisions in unfamiliar situations. Ultimately, I hope to build robots that assist people in their everyday lives, enable safer mobility, and expand their freedom and independence.
 
-Having experienced paraplegia, I understand how physical limitations and mobility challenges can affect personal independence and daily life. This experience has shaped my interest in robots that assist with everyday activities and autonomous driving technologies that support safe and accessible transportation. By considering the needs of diverse users, including people with mobility impairments, I hope to develop technologies that help people live more independently.
+<p class="about-current-work">Currently exploring how generative world models can improve robot learning and autonomous decision-making, with an emphasis on reliable behavior in changing environments.</p>
 
+Research Areas: **Robotics, World Model, World Action Model**
 
-Research Areas: [Robotics](), [World Model](), [World Action Model]()
-
-Email: [ryan082688@gmail.com](mailto:ryan082688@gmail.com), [ryan0826@yonsei.ac.kr](mailto:ryan0826@yonsei.ac.kr)
+<p class="about-contact">Email: <a href="mailto:ryan082688@gmail.com">ryan082688@gmail.com</a>, <a href="mailto:ryan0826@yonsei.ac.kr">ryan0826@yonsei.ac.kr</a></p>
