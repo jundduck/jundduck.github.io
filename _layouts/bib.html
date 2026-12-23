@@ -40,12 +40,6 @@
           <!-- Author -->
           <div class="author">
           {% assign author_array_size = entry.author_array | size %}
-          {% assign equal_contribution_count = 0 %}
-          {% for author in entry.author_array %}
-            {% if author.last contains '*' or author.first contains '*' %}
-              {% assign equal_contribution_count = equal_contribution_count | plus: 1 %}
-            {% endif %}
-          {% endfor %}
 
           {%- if site.max_author_limit and author_array_size > site.max_author_limit %}
             {% assign author_array_limit = site.max_author_limit %}
@@ -55,7 +49,9 @@
 
           {%- for author in entry.author_array limit: author_array_limit -%}
             {%- assign author_is_self = false -%}
-            {%- if author.first == "Junseok" %}
+            {%- assign given = author.first | remove: '*' | strip | downcase -%}
+            {%- assign family = author.last | remove: '*' | strip | downcase -%}
+            {%- if given == 'junseok' and family == 'lee' %}
               {%- assign author_is_self = true -%}
             {%- endif -%}
             {%- assign coauthor_url = nil -%}
@@ -70,7 +66,7 @@
             
             {%- capture author_name -%}
               {%- if author_is_self -%}
-                <em>{{author.first}} {{author.last}}</em>
+                <strong class="author-self">{{author.first}} {{author.last}}</strong>
               {%- else -%}
                 {%- if coauthor_url -%}
                   <a style="text-decoration: none" href="{{coauthor_url}}">{{author.first}} {{author.last}}</a>
@@ -126,9 +122,6 @@
           {% endif %}
 
           </div>
-          {% if equal_contribution_count >= 2 %}
-          <div class="equal-contribution"><small>* indicates equal contribution.</small></div>
-          {% endif %}
 
 
           <!-- Journal/Book title and date -->
