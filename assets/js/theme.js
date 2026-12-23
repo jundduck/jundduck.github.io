@@ -50,11 +50,9 @@ let transTheme = () => {
 
 
 let initTheme = (theme) => {
-  if (theme == null || theme == 'null') {
-    const userPref = window.matchMedia;
-    if (userPref && userPref('(prefers-color-scheme: dark)').matches) {
-        theme = 'dark';
-    }
+  // Default to light; honor an explicitly saved theme choice.
+  if (theme !== "dark" && theme !== "light") {
+    theme = "light";
   }
   
   setTheme(theme);
